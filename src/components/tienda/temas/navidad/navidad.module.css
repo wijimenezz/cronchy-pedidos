@@ -1,0 +1,132 @@
+/* Capa decorativa del header en modo Navidad.
+   Mismo molde que halloween.module.css: todo es `pointer-events: none` y va DEBAJO del
+   contenido (z-index 0 frente al z-10 del contenido), así que ningún adorno roba un toque.
+
+   **Aquí no hay ni una línea de JavaScript, y es el requisito del tema.** Halloween necesita un
+   motor de canvas porque sus murciélagos tienen física; la nieve y las luces son bucles simples,
+   que es justo el caso que Halloween ya deja en CSS por barato. Resultado: el tema pesa lo mismo
+   que el default más este archivo, y la carta carga igual de rápido.
+
+   Lo único que se mueve es `transform` (la nieve) y `opacity` (las bombillas). `transform` lo
+   resuelve el compositor sin repintar el header; las bombillas son una docena de elipses
+   diminutas, y repintarlas no se nota. */
+
+.capa {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------- Fondo del header (color + textura) ----------
+   Sustituye el `bg-terracota` y la textura naranja del <Header> mientras el tema está activo.
+   AQUÍ SE CAMBIAN LOS COLORES:
+   - `background-color` → el rojo liso de fondo.
+   - El tono de los blobs NO está aquí: es el `fill` y la `opacity` del <g> en
+     public/temas/navidad/ondas.svg, copia de la del default con solo esa línea cambiada (un SVG
+     servido como imagen no lee variables CSS). Pesa lo mismo y la sustituye: no suma bytes.
+   La crema del texto da 8,18:1 contra este rojo (el terracota de siempre da 5,73). Si se aclara,
+   hay que volver a medir: el mínimo para la nav de escritorio es 4,5:1.
+
+   Gana a las utilidades de Tailwind sin `!important` por lo mismo que en Halloween: un estilo
+   sin capa gana a `@layer utilities`. */
+.fondo {
+  background-color: #8e1b22;
+  background-image: url("/temas/navidad/ondas.svg");
+}
+
+/* ---------- Nieve ----------
+   Dos capas de copos pintados con `radial-gradient`, sin imágenes ni nodos por copo. Cada capa
+   sobresale UN TILE por arriba y baja exactamente un tile por vuelta: así el final de la
+   animación coincide píxel a píxel con el principio y el bucle no salta.
+   La capa lejana es más lenta, más pequeña y más tenue: eso es todo el efecto de profundidad.
+   La opacidad es baja a propósito; es ambiente, no una tormenta encima del logo. */
+.nieve,
+.nieveLejana {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  will-change: transform;
+  animation-name: nevar;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.nieve {
+  --tile: 140px;
+  top: calc(var(--tile) * -1);
+  opacity: 0.75;
+  background-image:
+    radial-gradient(circle at 22px 30px, rgb(255 255 255 / 0.95) 1.6px, transparent 2.6px),
+    radial-gradient(circle at 96px 78px, rgb(255 255 255 / 0.9) 1.2px, transparent 2.2px),
+    radial-gradient(circle at 60px 124px, rgb(255 255 255 / 0.95) 2px, transparent 3px);
+  background-size: var(--tile) var(--tile);
+  animation-duration: 18s;
+}
+
+.nieveLejana {
+  --tile: 220px;
+  top: calc(var(--tile) * -1);
+  opacity: 0.45;
+  background-image:
+    radial-gradient(circle at 40px 50px, rgb(255 255 255 / 0.9) 1px, transparent 1.8px),
+    radial-gradient(circle at 150px 120px, rgb(255 255 255 / 0.9) 1.2px, transparent 2px),
+    radial-gradient(circle at 100px 190px, rgb(255 255 255 / 0.9) 0.9px, transparent 1.7px),
+    radial-gradient(circle at 190px 20px, rgb(255 255 255 / 0.9) 1px, transparent 1.8px);
+  background-size: var(--tile) var(--tile);
+  animation-duration: 30s;
+}
+
+@keyframes nevar {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--tile)); }
+}
+
+/* ---------- Guirnalda de luces (borde de arriba) ----------
+   Una fila de tramos SVG idénticos de 120 px; se cortan por la derecha con el `overflow` de la
+   capa, así que sirve igual en un teléfono que en un escritorio ancho. */
+.guirnalda {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+}
+
+.tramo {
+  display: block;
+  flex-shrink: 0;
+  width: 120px;
+  height: 24px;
+}
+
+/* Cuatro bombillas por tramo, desfasadas un cuarto de ciclo: nunca se apagan todas a la vez, y
+   como cada tramo repite el desfase la fila entera parece titilar sin patrón. Bajan a 0.45 y no
+   a 0: una bombilla que desaparece se lee como un fallo, no como un destello. */
+.bombilla {
+  animation: titilar 3.2s ease-in-out infinite;
+}
+.b2 { animation-delay: -0.8s; }
+.b3 { animation-delay: -1.6s; }
+.b4 { animation-delay: -2.4s; }
+
+@keyframes titilar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* ---------- Logo ----------
+   Resplandor dorado QUIETO. El de Halloween parpadea porque es una vela; aquí el movimiento ya
+   lo ponen la nieve y las luces, y un logo que late encima sería ruido. */
+.logoNavideno {
+  filter: drop-shadow(0 0 6px rgb(255 205 90 / 0.5));
+}
+
+/* Con "reducir movimiento" se queda la escena quieta: copos fijos y luces encendidas. */
+@media (prefers-reduced-motion: reduce) {
+  .capa,
+  .capa * {
+    animation: none !important;
+  }
+}
