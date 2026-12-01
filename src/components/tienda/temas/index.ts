@@ -2,6 +2,8 @@ import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { TemaTienda } from "@/config/temaTienda";
 import estilosHalloween from "./halloween/halloween.module.css";
+import { DecoracionNavidad } from "./navidad/DecoracionNavidad";
+import estilosNavidad from "./navidad/navidad.module.css";
 
 /**
  * Un tema es una CAPA encima del mismo <Header>, nunca otro header.
@@ -44,5 +46,20 @@ export const TEMAS: Record<TemaTienda, Tema> = {
     // Casi sin aire transparente (bbox 16,0–860,930), así que va sin recortar. 869 y 949 no
     // tienen divisor común.
     personajeSelector: { src: "/personajes/churro-rock.png", ancho: 869, alto: 949 },
+  },
+  navidad: {
+    // Importada directa, SIN `next/dynamic`, al revés que Halloween: es un server component sin
+    // JavaScript (la nieve y las luces son CSS), así que no hay chunk que diferir. Ver
+    // navidad/DecoracionNavidad.tsx.
+    Decoracion: DecoracionNavidad,
+    claseLogo: estilosNavidad.logoNavideno,
+    claseFondo: estilosNavidad.fondo,
+    // El vaso con gorro, recortado a su contorno desde public/personajes/Cup_churro_navideño.png
+    // (traía 21–28 px de aire). 1015 y 1399 no tienen divisor común.
+    personaje: { src: "/temas/navidad/personaje.png", ancho: 1015, alto: 1399 },
+    // El churro Papá Noel, desde public/personajes/churro musical navideño.png. El original traía
+    // pegado al borde izquierdo, encima del dedo, un trozo de otra imagen: aquí ya va sin él
+    // (con alfa y color a cero) y recortado. 705×1000 = 141:200.
+    personajeSelector: { src: "/temas/navidad/personaje-selector.png", ancho: 141, alto: 200 },
   },
 };

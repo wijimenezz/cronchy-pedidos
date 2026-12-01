@@ -4,7 +4,7 @@
  *   Septiembre            → "default"
  *   1 de octubre          → "halloween"
  *   Noviembre             → "default"
- *   Diciembre             → "navidad"   (pendiente de crear, ver abajo)
+ *   Diciembre             → "navidad"
  *   Enero en adelante     → "default"
  *
  * No hay activación por fecha a propósito: el día que cambia lo decide el negocio, no el reloj
@@ -24,6 +24,6 @@
  *   5. Cambiar TEMA_ACTIVO cuando toque.
  */
 
-export type TemaTienda = "default" | "halloween";
+export type TemaTienda = "default" | "halloween" | "navidad";
 
-export const TEMA_ACTIVO: TemaTienda = "default"; // Cambiar a "halloween" el 1 de octubre, y a "navidad" en diciembre.
+export const TEMA_ACTIVO: TemaTienda = "navidad"; // Cambiar a "halloween" el 1 de octubre, y a "navidad" en diciembre.
